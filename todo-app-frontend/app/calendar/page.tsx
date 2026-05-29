@@ -3,23 +3,9 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { listHolidays, listTodos } from '@/lib/api-client';
+import { buildCalendarGrid, formatMonthKey, formatMonthLabel, parseMonthKey, ymd } from '@/lib/calendar';
 import { formatSingaporeDate, getSingaporeNow } from '@/lib/timezone';
 import { Todo } from '@/lib/types';
-
-function startOfMonth(year: number, month: number): Date {
-  return new Date(Date.UTC(year, month, 1));
-}
-
-function formatMonthLabel(date: Date): string {
-  return date.toLocaleDateString('en-SG', { month: 'long', year: 'numeric', timeZone: 'Asia/Singapore' });
-}
-
-function ymd(date: Date): string {
-  const y = date.getUTCFullYear();
-  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
-  const d = String(date.getUTCDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
 
 export default function CalendarPage() {
   const now = getSingaporeNow();
@@ -29,22 +15,31 @@ export default function CalendarPage() {
   const [holidays, setHolidays] = useState<Array<{ date: string; name: string }>>([]);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const parsed = parseMonthKey(params.get('month'));
+    if (parsed) {
+      setBaseDate(parsed);
+    }
+  }, []);
+
+  useEffect(() => {
     listTodos().then(setTodos).catch(() => setTodos([]));
     listHolidays().then(setHolidays).catch(() => setHolidays([]));
   }, []);
 
-  const days = useMemo(() => {
-    const first = startOfMonth(baseDate.getUTCFullYear(), baseDate.getUTCMonth());
-    const startOffset = first.getUTCDay();
-    const gridStart = new Date(first);
-    gridStart.setUTCDate(first.getUTCDate() - startOffset);
-
-    return Array.from({ length: 42 }).map((_, index) => {
-      const date = new Date(gridStart);
-      date.setUTCDate(gridStart.getUTCDate() + index);
-      return date;
-    });
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const current = params.get('month') || '';
+    const target = formatMonthKey(baseDate);
+    if (current === target) {
+      return;
+    }
+    params.set('month', target);
+    const next = `${window.location.pathname}?${params.toString()}`;
+    window.history.replaceState({}, '', next);
   }, [baseDate]);
+
+  const days = useMemo(() => buildCalendarGrid(baseDate), [baseDate]);
 
   const dayMap = useMemo(() => {
     const map = new Map<string, Todo[]>();
@@ -59,7 +54,11 @@ export default function CalendarPage() {
   }, [todos]);
 
   const selectedTodos = selectedDay ? dayMap.get(selectedDay) ?? [] : [];
-  const todayKey = ymd(new Date());
+  const holidayMap = useMemo(() => {
+    return new Map(holidays.map((entry) => [entry.date, entry.name]));
+  }, [holidays]);
+
+  const todayKey = ymd(getSingaporeNow());
 
   return (
     <main className="shell stack">
@@ -113,7 +112,7 @@ export default function CalendarPage() {
             const key = ymd(day);
             const inMonth = day.getUTCMonth() === baseDate.getUTCMonth();
             const items = dayMap.get(key) ?? [];
-            const holiday = holidays.find((entry) => entry.date === key);
+            const holiday = holidayMap.get(key);
             return (
               <button
                 key={key}
@@ -123,7 +122,7 @@ export default function CalendarPage() {
               >
                 <div className="num">{day.getUTCDate()}</div>
                 <div className="chips" style={{ marginTop: 6 }}>
-                  {holiday ? <span className="chip" style={{ borderColor: '#b45309' }}>{holiday.name}</span> : null}
+                  {holiday ? <span className="chip" style={{ borderColor: '#b45309' }}>{holiday}</span> : null}
                   {items.slice(0, 3).map((todo) => (
                     <span key={todo.id} className="chip">{todo.title}</span>
                   ))}

@@ -79,6 +79,15 @@ export async function createTag(input: { name: string; color: string }): Promise
   return parseResponse<Tag>(response);
 }
 
+export async function updateTag(id: number, input: { name: string; color: string }): Promise<Tag> {
+  const response = await fetch(`/api/tags/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input)
+  });
+  return parseResponse<Tag>(response);
+}
+
 export async function deleteTag(id: number): Promise<void> {
   const response = await fetch(`/api/tags/${id}`, { method: 'DELETE' });
   await parseResponse<{ ok: boolean }>(response);
@@ -102,8 +111,13 @@ export async function detachTag(todoId: number, tagId: number): Promise<void> {
   await parseResponse<{ ok: boolean }>(response);
 }
 
-export async function listTemplates(): Promise<Template[]> {
-  const response = await fetch('/api/templates', { cache: 'no-store' });
+export async function listTemplates(params: { category?: string } = {}): Promise<Template[]> {
+  const query = new URLSearchParams();
+  if (params.category) {
+    query.set('category', params.category);
+  }
+  const suffix = query.toString() ? `?${query.toString()}` : '';
+  const response = await fetch(`/api/templates${suffix}`, { cache: 'no-store' });
   return parseResponse<Template[]>(response);
 }
 
@@ -114,6 +128,23 @@ export async function createTemplate(input: Partial<Template>): Promise<Template
     body: JSON.stringify(input)
   });
   return parseResponse<Template>(response);
+}
+
+export async function updateTemplate(
+  id: number,
+  input: { name?: string; description?: string; category?: string }
+): Promise<Template> {
+  const response = await fetch(`/api/templates/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input)
+  });
+  return parseResponse<Template>(response);
+}
+
+export async function deleteTemplate(id: number): Promise<void> {
+  const response = await fetch(`/api/templates/${id}`, { method: 'DELETE' });
+  await parseResponse<{ ok: boolean }>(response);
 }
 
 export async function useTemplate(templateId: number): Promise<Todo> {

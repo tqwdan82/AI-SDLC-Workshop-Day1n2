@@ -25,9 +25,10 @@ test('tags, subtasks, search, and calendar', async ({ page }) => {
   await expect(todo.getByText('subtask A')).toBeVisible();
 
   await page.getByTestId('search-input').fill(title);
+  await page.waitForTimeout(350);
   await expect(page.getByTestId('todo-item').first()).toBeVisible();
 
   await page.getByRole('link', { name: 'Calendar' }).click();
-  await expect(page).toHaveURL('/calendar');
+  await expect(page).toHaveURL(/\/calendar\?month=\d{4}-\d{2}/);
   await expect(page.getByRole('heading', { name: 'Calendar View' })).toBeVisible();
 });

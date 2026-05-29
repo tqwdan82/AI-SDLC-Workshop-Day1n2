@@ -9,6 +9,7 @@ import {
   createTag,
   createTemplate,
   createTodo,
+  deleteTemplate,
   deleteSubtask,
   deleteTag,
   deleteTodo,
@@ -18,6 +19,8 @@ import {
   listTags,
   listTemplates,
   listTodos,
+  updateTag,
+  updateTemplate,
   updateSubtask,
   updateTodo,
   useTemplate
@@ -72,9 +75,11 @@ export default function HomePage() {
   const [tags, setTags] = useState<Tag[]>([]);
   const [templates, setTemplates] = useState<Template[]>([]);
 
+  const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
   const [tagFilter, setTagFilter] = useState<number | ''>('');
+  const [templateCategoryFilter, setTemplateCategoryFilter] = useState('all');
 
   const [title, setTitle] = useState('');
   const [priority, setPriority] = useState<Priority>('medium');
@@ -141,6 +146,11 @@ export default function HomePage() {
     return () => window.clearInterval(timer);
   }, [ready, todos]);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSearch(searchInput), 300);
+    return () => window.clearTimeout(timer);
+  }, [searchInput]);
+
   const filteredTodos = useMemo(() => {
     const query = search.trim().toLowerCase();
     return [...todos]
@@ -179,6 +189,19 @@ export default function HomePage() {
     { label: 'Active', items: activeTodos },
     { label: 'Completed', items: completedTodos }
   ];
+
+  const templateCategories = useMemo(() => {
+    return Array.from(new Set(templates.map((template) => template.category).filter(Boolean))).sort((a, b) =>
+      a.localeCompare(b)
+    );
+  }, [templates]);
+
+  const filteredTemplates = useMemo(() => {
+    if (templateCategoryFilter === 'all') {
+      return templates;
+    }
+    return templates.filter((template) => template.category === templateCategoryFilter);
+  }, [templateCategoryFilter, templates]);
 
   function resetForm() {
     setTitle('');
@@ -346,6 +369,21 @@ export default function HomePage() {
     }
   }
 
+  async function editTag(tag: Tag) {
+    const nextName = window.prompt('Tag name', tag.name);
+    if (!nextName || !nextName.trim()) {
+      return;
+    }
+    const nextColor = window.prompt('Tag color (hex)', tag.color) || tag.color;
+
+    try {
+      await updateTag(tag.id, { name: nextName.trim(), color: nextColor.trim() || tag.color });
+      await refreshData();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
   async function toggleTodoTag(todoId: number, tagId: number, attached: boolean) {
     try {
       if (attached) {
@@ -396,10 +434,44 @@ export default function HomePage() {
     }
   }
 
+  async function editTemplateMeta(template: Template) {
+    const nextName = window.prompt('Template name', template.name);
+    if (!nextName || !nextName.trim()) {
+      return;
+    }
+    const nextCategory = window.prompt('Template category', template.category) || template.category;
+    const nextDescription = window.prompt('Template description', template.description) || template.description;
+
+    try {
+      await updateTemplate(template.id, {
+        name: nextName.trim(),
+        category: nextCategory.trim() || 'general',
+        description: nextDescription
+      });
+      await refreshData();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  async function removeTemplate(templateId: number) {
+    if (!window.confirm('Delete this template?')) {
+      return;
+    }
+    try {
+      await deleteTemplate(templateId);
+      await refreshData();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
   function clearFilters() {
+    setSearchInput('');
     setSearch('');
     setPriorityFilter('');
     setTagFilter('');
+    setTemplateCategoryFilter('all');
   }
 
   async function enableNotifications() {
@@ -585,9 +657,16 @@ export default function HomePage() {
           </div>
 
           <div className="row" style={{ width: 380 }}>
-            <select data-testid="use-template-select" defaultValue="" onChange={(e) => handleUseTemplate(Number(e.target.value || 0))}>
+            <select
+              data-testid="use-template-select"
+              value=""
+              onChange={(e) => {
+                handleUseTemplate(Number(e.target.value || 0));
+                e.currentTarget.value = '';
+              }}
+            >
               <option value="">Use Template...</option>
-              {templates.map((template) => (
+              {filteredTemplates.map((template) => (
                 <option key={template.id} value={template.id}>{template.name} ({template.category})</option>
               ))}
             </select>
@@ -629,6 +708,13 @@ export default function HomePage() {
                 {tag.name}
               </button>
               <button
+                data-testid={`edit-tag-${tag.id}`}
+                onClick={() => editTag(tag)}
+                style={{ width: 'auto', border: 'none', background: 'transparent', marginLeft: 8 }}
+              >
+                edit
+              </button>
+              <button
                 onClick={() => removeTag(tag.id)}
                 style={{ width: 'auto', border: 'none', background: 'transparent', marginLeft: 8, color: 'var(--danger)' }}
               >
@@ -640,10 +726,71 @@ export default function HomePage() {
       </section>
 
       <section className="card stack">
+        <div className="row space-between" style={{ alignItems: 'center' }}>
+          <h2 style={{ margin: 0 }}>Template Manager</h2>
+          <select
+            data-testid="template-category-filter"
+            value={templateCategoryFilter}
+            onChange={(e) => setTemplateCategoryFilter(e.target.value)}
+            style={{ width: 220 }}
+          >
+            <option value="all">All categories</option>
+            {templateCategories.map((category) => (
+              <option key={category} value={category}>{category}</option>
+            ))}
+          </select>
+        </div>
+
+        {filteredTemplates.length === 0 ? <p className="muted" style={{ margin: 0 }}>No templates in this category.</p> : null}
+        {filteredTemplates.map((template) => (
+          <article key={template.id} className="todo-item">
+            <div className="row space-between" style={{ alignItems: 'center' }}>
+              <div>
+                <strong>{template.name}</strong>
+                <p className="meta" style={{ margin: 0 }}>Category: {template.category} | Priority: {template.priority}</p>
+              </div>
+              <div className="row">
+                <button
+                  data-testid={`use-template-${template.id}`}
+                  className="btn-alt"
+                  style={{ width: 'auto' }}
+                  onClick={() => handleUseTemplate(template.id)}
+                >
+                  Use
+                </button>
+                <button
+                  data-testid={`edit-template-${template.id}`}
+                  className="btn-alt"
+                  style={{ width: 'auto' }}
+                  onClick={() => editTemplateMeta(template)}
+                >
+                  Edit
+                </button>
+                <button
+                  data-testid={`delete-template-${template.id}`}
+                  className="btn-danger"
+                  style={{ width: 'auto' }}
+                  onClick={() => removeTemplate(template.id)}
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section className="card stack">
         <div className="grid-2">
           <div>
             <label htmlFor="search">Search</label>
-            <input data-testid="search-input" id="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search title, tag, subtask" />
+            <input
+              data-testid="search-input"
+              id="search"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Search title, tag, subtask"
+            />
           </div>
           <div>
             <label htmlFor="priority-filter">Priority Filter</label>
