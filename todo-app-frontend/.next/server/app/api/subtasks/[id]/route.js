@@ -1,0 +1,6 @@
+var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/subtasks/[id]/route.js")
+R.c("server/chunks/[root-of-the-server]__37ca94bf._.js")
+R.c("server/chunks/[root-of-the-server]__725e5245._.js")
+R.c("server/chunks/_next-internal_server_app_api_subtasks_[id]_route_actions_77a284aa.js")
+R.m(15104)
+module.exports=R.m(15104).exports

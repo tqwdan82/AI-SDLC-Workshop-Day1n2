@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Todo App - QW Version</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --panel: #ffffff;
+      --ink: #1e2a24;
+      --muted: #607169;
+      --brand: #0f766e;
+      --danger: #b91c1c;
+      --warn: #b45309;
+      --ok: #15803d;
+      --high: #dc2626;
+      --medium: #d97706;
+      --low: #2563eb;
+      --border: #d8e1dc;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background:
+        radial-gradient(circle at 10% 10%, #d9f3ed 0%, transparent 28%),
+        radial-gradient(circle at 90% 80%, #f6e9c9 0%, transparent 25%),
+        var(--bg);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 16px 40px;
+    }
+
+    .header {
+      margin-bottom: 16px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 2rem;
+      letter-spacing: 0.2px;
+    }
+
+    .header p {
+      margin: 6px 0 0;
+      color: var(--muted);
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 6px 20px rgba(10, 20, 16, 0.05);
+      margin-bottom: 14px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: 1fr 130px 210px 130px;
+      align-items: end;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      margin-bottom: 5px;
+      color: var(--muted);
+    }
+
+    input, select, button {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .filter-grid {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: 1fr 180px;
+    }
+
+    .section-title {
+      margin: 6px 0 10px;
+      font-size: 1rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .todo-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .todo {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      display: grid;
+      gap: 8px;
+      background: #fff;
+    }
+
+    .todo.overdue {
+      border-color: #f2c9c9;
+      background: #fff7f7;
+    }
+
+    .todo-row {
+      display: flex;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .todo-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      font-weight: 600;
+    }
+
+    .title.completed {
+      text-decoration: line-through;
+      color: #7f8c87;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      border-radius: 999px;
+      padding: 2px 9px;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .high { background: var(--high); }
+    .medium { background: var(--medium); }
+    .low { background: var(--low); }
+    .recurring { background: #7c3aed; }
+
+    .meta {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 7px;
+      width: 210px;
+    }
+
+    .btn-danger {
+      border-color: #ef4444;
+      color: #b91c1c;
+      background: #fff;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 8px 0;
+    }
+
+    @media (max-width: 840px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filter-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .todo-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .actions {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>Todo App - QW Version</h1>
+      <p>Core CRUD, priority, recurring logic, and search/filtering.</p>
+    </header>
+
+    <section class="panel">
+      <form id="todo-form" class="grid">
+        <div>
+          <label for="title">Title</label>
+          <input id="title" required placeholder="Write weekly report" />
+        </div>
+        <div>
+          <label for="priority">Priority</label>
+          <select id="priority">
+            <option value="high">High</option>
+            <option value="medium" selected>Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+        <div>
+          <label for="due-date">Due Date</label>
+          <input id="due-date" type="datetime-local" />
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <button class="btn-primary" type="submit">Add Todo</button>
+        </div>
+      </form>
+
+      <div style="margin-top:10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <label style="margin:0; display:flex; align-items:center; gap:6px;">
+          <input id="is-recurring" type="checkbox" style="width:auto;" />
+          Repeat
+        </label>
+        <select id="recurrence-pattern" style="width:170px;" disabled>
+          <option value="daily">Daily</option>
+          <option value="weekly">Weekly</option>
+          <option value="monthly">Monthly</option>
+          <option value="yearly">Yearly</option>
+        </select>
+      </div>
+      <p id="form-error" style="color:#b91c1c; margin:8px 0 0; display:none;"></p>
+    </section>
+
+    <section class="panel filter-grid">
+      <div>
+        <label for="search">Search</label>
+        <input id="search" placeholder="Search title..." />
+      </div>
+      <div>
+        <label for="priority-filter">Priority Filter</label>
+        <select id="priority-filter">
+          <option value="">All priorities</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="section-title">Overdue</h2>
+      <div id="overdue" class="todo-list"></div>
+      <h2 class="section-title">Active</h2>
+      <div id="active" class="todo-list"></div>
+      <h2 class="section-title">Completed</h2>
+      <div id="completed" class="todo-list"></div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('todo-form');
+    const titleInput = document.getElementById('title');
+    const priorityInput = document.getElementById('priority');
+    const dueDateInput = document.getElementById('due-date');
+    const isRecurringInput = document.getElementById('is-recurring');
+    const recurrenceInput = document.getElementById('recurrence-pattern');
+    const errorEl = document.getElementById('form-error');
+
+    const searchInput = document.getElementById('search');
+    const priorityFilter = document.getElementById('priority-filter');
+
+    const overdueEl = document.getElementById('overdue');
+    const activeEl = document.getElementById('active');
+    const completedEl = document.getElementById('completed');
+
+    let debounceTimer = null;
+
+    function formatDueDate(iso) {
+      if (!iso) return 'No due date';
+      const d = new Date(iso);
+      return d.toLocaleString('en-SG', { timeZone: 'Asia/Singapore' });
+    }
+
+    function isOverdue(todo) {
+      if (todo.completed || !todo.due_date) return false;
+      return new Date(todo.due_date) < new Date();
+    }
+
+    function createTodoElement(todo) {
+      const wrapper = document.createElement('article');
+      wrapper.className = 'todo' + (isOverdue(todo) ? ' overdue' : '');
+
+      const dueText = formatDueDate(todo.due_date);
+      const recurringText = todo.is_recurring ? `<span class="badge recurring">${todo.recurrence_pattern}</span>` : '';
+
+      wrapper.innerHTML = `
+        <div class="todo-row">
+          <div class="todo-main">
+            <input type="checkbox" ${todo.completed ? 'checked' : ''} data-action="toggle" data-id="${todo.id}" style="width:auto;" />
+            <span class="title ${todo.completed ? 'completed' : ''}">${todo.title}</span>
+            <span class="badge ${todo.priority}">${todo.priority}</span>
+            ${recurringText}
+          </div>
+          <div class="actions">
+            <button data-action="edit" data-id="${todo.id}">Edit</button>
+            <button class="btn-danger" data-action="delete" data-id="${todo.id}">Delete</button>
+          </div>
+        </div>
+        <div class="meta">Due: ${dueText}</div>
+      `;
+      return wrapper;
+    }
+
+    function renderGroup(target, todos) {
+      target.innerHTML = '';
+      if (todos.length === 0) {
+        const p = document.createElement('p');
+        p.className = 'empty';
+        p.textContent = 'No todos in this section';
+        target.appendChild(p);
+        return;
+      }
+      todos.forEach((todo) => target.appendChild(createTodoElement(todo)));
+    }
+
+    async function fetchTodos() {
+      const params = new URLSearchParams();
+      if (searchInput.value.trim()) params.set('search', searchInput.value.trim());
+      if (priorityFilter.value) params.set('priority', priorityFilter.value);
+
+      const res = await fetch('/api/todos?' + params.toString());
+      const data = await res.json();
+
+      const overdue = data.filter((t) => !t.completed && isOverdue(t));
+      const completed = data.filter((t) => t.completed);
+      const active = data.filter((t) => !t.completed && !isOverdue(t));
+
+      renderGroup(overdueEl, overdue);
+      renderGroup(activeEl, active);
+      renderGroup(completedEl, completed);
+    }
+
+    async function createTodo(evt) {
+      evt.preventDefault();
+      errorEl.style.display = 'none';
+
+      const payload = {
+        title: titleInput.value,
+        priority: priorityInput.value,
+        due_date: dueDateInput.value || null,
+        is_recurring: isRecurringInput.checked,
+        recurrence_pattern: isRecurringInput.checked ? recurrenceInput.value : null
+      };
+
+      const res = await fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        errorEl.textContent = (err.errors || [err.error || 'Failed to create todo']).join(', ');
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      form.reset();
+      recurrenceInput.disabled = true;
+      await fetchTodos();
+    }
+
+    async function deleteTodo(id) {
+      const yes = window.confirm('Delete this todo?');
+      if (!yes) return;
+      await fetch('/api/todos/' + id, { method: 'DELETE' });
+      await fetchTodos();
+    }
+
+    async function toggleTodo(id, checked) {
+      await fetch('/api/todos/' + id, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ completed: checked })
+      });
+      await fetchTodos();
+    }
+
+    async function editTodo(id) {
+      const title = window.prompt('New title:');
+      if (!title || !title.trim()) return;
+      await fetch('/api/todos/' + id, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: title.trim() })
+      });
+      await fetchTodos();
+    }
+
+    form.addEventListener('submit', createTodo);
+
+    isRecurringInput.addEventListener('change', () => {
+      recurrenceInput.disabled = !isRecurringInput.checked;
+    });
+
+    document.body.addEventListener('click', async (evt) => {
+      const btn = evt.target.closest('button');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      if (!id || !action) return;
+
+      if (action === 'delete') await deleteTodo(id);
+      if (action === 'edit') await editTodo(id);
+    });
+
+    document.body.addEventListener('change', async (evt) => {
+      const input = evt.target;
+      if (input.dataset.action === 'toggle') {
+        await toggleTodo(input.dataset.id, input.checked);
+      }
+    });
+
+    function queueFetch() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(fetchTodos, 300);
+    }
+
+    searchInput.addEventListener('input', queueFetch);
+    priorityFilter.addEventListener('change', fetchTodos);
+
+    fetchTodos();
+  </script>
+</body>
+</html>

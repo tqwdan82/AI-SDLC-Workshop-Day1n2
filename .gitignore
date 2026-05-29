@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Frontend build/test outputs
+todo-app-frontend/.next/
+todo-app-frontend/test-results/
+todo-app-frontend/playwright-report/
+todo-app-frontend/coverage/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
