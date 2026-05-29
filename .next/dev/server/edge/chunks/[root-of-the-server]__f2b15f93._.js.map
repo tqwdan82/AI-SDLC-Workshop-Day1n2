@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 16, "column": 0}, "map": {"version":3,"sources":["turbopack:///[project]/middleware.ts"],"sourcesContent":["import { NextRequest, NextResponse } from 'next/server';\r\n\r\nexport function middleware(request: NextRequest) {\r\n  const session = request.cookies.get('qw_session')?.value;\r\n  const pathname = request.nextUrl.pathname;\r\n\r\n  const protectedRoute = pathname === '/' || pathname.startsWith('/calendar');\r\n  if (protectedRoute && !session) {\r\n    return NextResponse.redirect(new URL('/login', request.url));\r\n  }\r\n\r\n  if (pathname.startsWith('/login') && session) {\r\n    return NextResponse.redirect(new URL('/', request.url));\r\n  }\r\n\r\n  return NextResponse.next();\r\n}\r\n\r\nexport const config = {\r\n  matcher: ['/', '/calendar/:path*', '/login']\r\n};\r\n"],"names":[],"mappings":";;;;;;AAAA;AAAA;;AAEO,SAAS,WAAW,OAAoB;IAC7C,MAAM,UAAU,QAAQ,OAAO,CAAC,GAAG,CAAC,eAAe;IACnD,MAAM,WAAW,QAAQ,OAAO,CAAC,QAAQ;IAEzC,MAAM,iBAAiB,aAAa,OAAO,SAAS,UAAU,CAAC;IAC/D,IAAI,kBAAkB,CAAC,SAAS;QAC9B,OAAO,gMAAY,CAAC,QAAQ,CAAC,IAAI,IAAI,UAAU,QAAQ,GAAG;IAC5D;IAEA,IAAI,SAAS,UAAU,CAAC,aAAa,SAAS;QAC5C,OAAO,gMAAY,CAAC,QAAQ,CAAC,IAAI,IAAI,KAAK,QAAQ,GAAG;IACvD;IAEA,OAAO,gMAAY,CAAC,IAAI;AAC1B;AAEO,MAAM,SAAS;IACpB,SAAS;QAAC;QAAK;QAAoB;KAAS;AAC9C"}}]
+}
